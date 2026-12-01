@@ -7,50 +7,63 @@
 <%@ taglib prefix="portlet" uri="http://java.sun.com/portlet_2_0"%>
 <%@ taglib uri="http://java.sun.com/portlet_2_0" prefix="portlet"%>
 <%@ page import="com.liferay.portal.kernel.theme.ThemeDisplay"%>
+<%@ page import="com.liferay.portal.kernel.util.PortalUtil"%>
 <%@ page import="com.liferay.portal.kernel.util.PropsUtil"%>
 <%@ page import="com.liferay.portal.kernel.util.WebKeys"%>
 <portlet:defineObjects />
 
+<%!
+	private String buildCardURL(ThemeDisplay themeDisplay, String siteURL, String propertyKey, String defaultPath) {
+		String path = PropsUtil.get(propertyKey);
+
+		if ((path == null) || path.trim().isEmpty()) {
+			path = defaultPath;
+		}
+
+		path = path.trim();
+
+		if (path.startsWith("http://") || path.startsWith("https://")) {
+			return path;
+		}
+
+		if (!path.startsWith("/")) {
+			path = "/" + path;
+		}
+
+		// A full portal path already names its site.
+		if (path.startsWith("/web/") || path.startsWith("/group/")) {
+			return themeDisplay.getPortalURL() + path;
+		}
+
+		return siteURL + path;
+	}
+%>
+
+
 <%
 	ThemeDisplay themeDisplayView = (ThemeDisplay) request.getAttribute(WebKeys.THEME_DISPLAY);
 
-	String personasUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.personas") != null
-					? (String) themeDisplayView.getPortalURL() + PropsUtil.get("com.ejada.telemoney.personas")
-					: "";
-	String bannersUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.banners") != null
-					? (String) themeDisplayView.getPortalURL() + PropsUtil.get("com.ejada.telemoney.banners")
-					: "";
-	String languagesUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.languages") != null
-					? (String) themeDisplayView.getPortalURL() + PropsUtil.get("com.ejada.telemoney.languages")
-					: "";
+	// Each card opens its page in the same window. A card's page is set by
+	// a portal-ext.properties key: a page path relative to the current site
+	// (for example "/localization"), a full portal path ("/web/guest/...") or
+	// an absolute URL. Without the key, the default page path is used.
+	String siteURL = themeDisplayView.getPortalURL();
 
-	String themesUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.themes") != null
-					? (String) themeDisplayView.getPortalURL() + PropsUtil.get("com.ejada.telemoney.themes")
-					: "";
+	try {
+		siteURL = PortalUtil.getGroupFriendlyURL(themeDisplayView.getLayoutSet(), themeDisplayView);
+	}
+	catch (Exception exception) {
+		// Fall back to the portal URL.
+	}
 
-	String listOfValuesUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.listOfValues") != null
-					? (String) themeDisplayView.getPortalURL()
-							+ PropsUtil.get("com.ejada.telemoney.listOfValues")
-					: "";
-	String resourcesUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.resources") != null
-					? (String) themeDisplayView.getPortalURL() + PropsUtil.get("com.ejada.telemoney.resources")
-					: "";
-	String localizationsUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.localizations") != null
-					? (String) themeDisplayView.getPortalURL()
-							+ PropsUtil.get("com.ejada.telemoney.localizations")
-					: "";
-	String featuresTogglingUrl = (String) themeDisplayView.getPortalURL()
-			+ PropsUtil.get("com.ejada.telemoney.featuresToggling") != null
-					? (String) themeDisplayView.getPortalURL()
-							+ PropsUtil.get("com.ejada.telemoney.featuresToggling")
-					: "";
+	String personasUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.personas", "/persona");
+	String bannersUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.banners", "/banner");
+	String languagesUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.languages", "/13");
+	String themesUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.themes", "/theme1");
+	String listOfValuesUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.listOfValues", "/listovalue");
+	String resourcesUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.resources", "/resources");
+	String localizationsUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.localizations", "/localization");
+	String featuresTogglingUrl = buildCardURL(themeDisplayView, siteURL, "com.ejada.telemoney.featuresToggling", "/ftogginling");
 %>
 
 <div>
@@ -94,7 +107,7 @@
 		<div class="col-md-7">
 			<div class="row">
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100 cursor-pointer">
+					<a href="<%=personasUrl%>" class="card bg-info text-white h-100 dashboard-card">
 						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
@@ -105,16 +118,15 @@
 										d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1v-1c0-1-1-4-6-4s-6 3-6 4v1a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12z" />
 								</svg>
 							</div>
-							<div onclick="window.location='<%=personasUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNumberOfPersona")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNumberOfPersona")%></div>
 								<div>Personas</div>
 							</div>
 						</div>
-					</div>
+					</a>
 				</div>
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100 cursor-pointer">
+					<a href="<%=bannersUrl%>" class="card bg-info text-white h-100 dashboard-card">
 						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
@@ -125,19 +137,18 @@
 								</svg>
 							</div>
 
-							<div onclick="window.location='<%=bannersUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNumberOfBanner")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNumberOfBanner")%></div>
 								<div>Banners</div>
 							</div>
 
 
 						</div>
-					</div>
+					</a>
 				</div>
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=languagesUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-x-octagon" viewBox="0 0 16 16">
@@ -147,17 +158,16 @@
 										d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
 								</svg>
 							</div>
-							<div onclick="window.location='<%=languagesUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNnumberOfLanguages")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNnumberOfLanguages")%></div>
 								<div>Languages</div>
 							</div>
 						</div>
-					</div>
+					</a>
 				</div>
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=themesUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-palette-fill"
@@ -167,18 +177,17 @@
 								</svg>
 							</div>
 
-							<div onclick="window.location='<%=themesUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNumberOfThemes")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNumberOfThemes")%></div>
 								<div>Themes</div>
 							</div>
 						</div>
-					</div>
+					</a>
 				</div>
 
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=listOfValuesUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-palette-fill"
@@ -187,19 +196,18 @@
 										d="M12.433 10.07C14.133 10.585 16 11.15 16 8a8 8 0 1 0-8 8c1.996 0 1.826-1.504 1.649-3.08-.124-1.101-.252-2.237.351-2.92.465-.527 1.42-.237 2.433.07zM8 5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm.5 6.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" />
 								</svg>
 							</div>
-							<div onclick="window.location='<%=listOfValuesUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNnumberOfLOV")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNnumberOfLOV")%></div>
 								<div>List Of Value</div>
 							</div>
 
 						</div>
-					</div>
+					</a>
 				</div>
 
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=resourcesUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-palette-fill"
@@ -209,19 +217,18 @@
 								</svg>
 							</div>
 
-							<div onclick="window.location='<%=resourcesUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNnumberOfResources")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNnumberOfResources")%></div>
 								<div>Resources</div>
 							</div>
 
 						</div>
-					</div>
+					</a>
 				</div>
 
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=localizationsUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-palette-fill"
@@ -231,19 +238,18 @@
 								</svg>
 							</div>
 
-							<div onclick="window.location='<%=localizationsUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNnumberOfLanguages")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("numberOfLocalization")%></div>
 								<div>Localization</div>
 							</div>
 
 						</div>
-					</div>
+					</a>
 				</div>
 
 				<div class="col-md-3 mb-4">
-					<div class="card bg-info text-white h-100">
-						<div class="card-body d-flex flex-column h-100 cursor-pointer">
+					<a href="<%=featuresTogglingUrl%>" class="card bg-info text-white h-100 dashboard-card">
+						<div class="card-body d-flex flex-column h-100">
 							<div class="icon d-flex justify-content-end">
 								<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25"
 									fill="currentColor" class="bi bi-palette-fill"
@@ -252,14 +258,13 @@
 										d="M12.433 10.07C14.133 10.585 16 11.15 16 8a8 8 0 1 0-8 8c1.996 0 1.826-1.504 1.649-3.08-.124-1.101-.252-2.237.351-2.92.465-.527 1.42-.237 2.433.07zM8 5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm.5 6.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" />
 								</svg>
 							</div>
-							<div onclick="window.location='<%=featuresTogglingUrl%>'"
-								style="cursor: pointer;">
-								<div class="h1 pt-2 mt-auto"><%=renderRequest.getAttribute("getNnumberOfFT")%></div>
+							<div class="mt-auto">
+								<div class="h1 pt-2"><%=renderRequest.getAttribute("getNnumberOfFT")%></div>
 								<div>Feature Toggiling</div>
 							</div>
 
 						</div>
-					</div>
+					</a>
 				</div>
 			</div>
 		</div>
@@ -305,7 +310,11 @@
 	</div>
 </div>
 <style>
-.cursor-pointer {
-	cursor: pointer;
+/* The whole card is a link: keep the card colours, no underline. */
+a.dashboard-card,
+a.dashboard-card:hover,
+a.dashboard-card:focus {
+	color: #fff;
+	text-decoration: none;
 }
 </style>
